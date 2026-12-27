@@ -3,8 +3,6 @@ module key_input_debug(
     input [17:0] columns
 );
     always @* begin
-        if (rows[0] && columns[0])
-            $display("First key pressed");
         case(rows)
             8'h0 : begin
                 $display("Zeroth row selected");
