@@ -11,6 +11,8 @@ module main();
     logic [79:0] queue;
     integer size;
     logic [143:0] down_keys;
+    logic [79:0] nqueue;
+    integer nsize;
 
     key_input_debug a(
         .rows(rows),
@@ -21,6 +23,8 @@ module main();
         // get a 144 bit array of the released keys
         down_keys = previous_kbd & ~new_kbd;
         previous_kbd = new_kbd;
+        queue = nqueue;
+        size = nsize;
     end
     get_keys b(
         .rows(rows),
@@ -30,10 +34,12 @@ module main();
     // keep a packed vector queue representing the scancodes to be sent
     // also keep the number of elements currently in it
     get_scancodes c(
+        .queue(queue),
+        .size(size),
         .up_keys(new_kbd),
         .down_keys(down_keys),
-        .size(size),
-        .queue(queue)
+        .nqueue(nqueue),
+        .nsize(nsize)
     );
     initial begin
         clk = '0;
