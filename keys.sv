@@ -8,11 +8,15 @@ module get_keys(
     always @* begin
         kbd_state = '0;
         for(i = 0; i < 8; i++) begin
-            if (rows[i])
+            if (rows[i]) begin
+		$display("Got row %0d", i);
                 for(j = 0; j < 18; j++) begin
-                    if (rows[i] && columns[j])
+                    if (rows[i] && columns[j]) begin
                         kbd_state[i * 18 + j] = 1'b1;
+			$display("Got column %0d", j);
+		    end
                 end
+	    end
         end
     end
 endmodule

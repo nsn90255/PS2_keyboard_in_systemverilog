@@ -3,7 +3,7 @@ module push_signal(
 );
     always @* begin
         $display("test");
-        $display("sending out %0", tosend);
+        $display("sending out %0b", tosend);
     end
 
 endmodule
