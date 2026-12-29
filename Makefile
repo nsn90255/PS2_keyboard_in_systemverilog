@@ -27,7 +27,7 @@ all : ps2 test
 #png :
 #	xdot full_add.dot
 ps2 :
-	${VCC} -g2005-sv ${SRC} -o ${VBIN}
+	${VCC} -g2005-sv -o ${VBIN} ${SRC}
 
 test :
 	./${VBIN}
