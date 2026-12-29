@@ -13,7 +13,9 @@ module main();
     logic [143:0] released_keys;
     logic [79:0] nqueue;
     integer nsize;
-    bit tosend;
+    byte tosend;
+    integer sent_bits;
+    integer nsent_bits;
 
 //    key_input_debug a(
 //        .rows(rows),
@@ -36,7 +38,9 @@ module main();
     );
     // send out bits
     push_signal d(
-        .tosend(tosend)
+        .tosend(tosend),
+	.sent_bits(sent_bits),
+	.nsent_bits(nsent_bits)
     );
     always @(negedge clk) begin
         //released_keys = previous_kbd & !new_kbd;
@@ -45,16 +49,20 @@ module main();
         previous_kbd = new_kbd;
         queue = nqueue;
         size = nsize;
-        // if there are bytes to send
-        // for every clk cycle, get the ith msb from 0 to 7
-        // then clear the byte
-        if (size > 0) begin 
-            tosend = 1'b1 & (queue >> 8*10 + 8 - clk % 7);
-            if (clk % 8 == 0) begin
-                queue = queue << 8;
-                size -= 1;
-            end
-        end
+	/*
+	I want to send bytes down the lane, this is done
+	in a module called push signal,
+	the bytes to be sent are the most significant bytes
+	in nqueue.
+	Additionally when the signal with the bytes is fully pushed,
+	the byte should be cleared from queue.
+	*/
+	tosend = queue[79:72];
+	sent_bits = nsent_bits;
+	if (sent_bits == 11) begin
+	    sent_bits = 0;	
+	    queue = queue << 8;
+	end
     end
 
     initial begin
@@ -64,6 +72,7 @@ module main();
         size = '0;
         previous_kbd = '0;
         tosend = '0;
+	sent_bits = '0;
     end
     
 endmodule
