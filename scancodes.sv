@@ -1,9 +1,19 @@
-// packed vector of 10 elements
+// there are 85 normal keys and 40 extended keys
+// normal keys follow the convention SCANCODE for a press
+// and 0xFO SCANCODE for a release
+// extended keys use 0xE0 SCANCODE for a press
+// and 0xEO 0xF0 SCANCODE for a release
+// except for printscreen and pause
+// these for some reason have weird ass codes
+// pause doesn't have a seperate release code
+// printscreen pressed : 0xE0, 0x7C, 0xE0, 0x12
+// printscreen released : 0xE0, 0xF0, 0x7C, 0xE0, 0xF0, 0x12
+// pause pressed : 0xE1, 0x12, 0x77, 0xE1, 0xF0, 0x14, 0xF0, 0x77
 module get_scancodes(
     input logic [79:0] queue,
     input integer size,
-    input [143:0] up_keys,
-    input [143:0] down_keys,
+    input [143:0] pressed_keys,
+    input [143:0] released_keys,
     output logic [79:0] nqueue,
     output integer nsize
 );
@@ -15,31 +25,43 @@ module get_scancodes(
     always @* begin
         nqueue = queue;
         nsize = size;
-        for (i = 0; i < 144; i++) begin
+	// capped at 122 to only process "normal keys"
+        for (i = 0; i < 122; i++) begin
+	    sd = 'h0;
+            // for key presses/releases in the inclusive range 85 to 123
+            // prepend with 0xE0
+            if ((released_keys[i] || pressed_keys[i]) && i > 84 && size < 8) begin
+		$display("adding scancode 0xE0 to the queue");
+                nqueue = nqueue | (8'hE0 << 8 * (10 - nsize));
+		nsize += 1;	
+	    end
             // released keys are prepended by 0xF0
-            if (down_keys[i] && size < 9) begin
+            if (released_keys[i] && nsize < 9) begin
+		$display("adding scancode 0xF0 to the queue");
                 nqueue = nqueue | (8'hF0 << 8 * (10 - nsize));
                 nsize += 1;
             end
-            // if there is a key to send get the scancode
-            if ((down_keys[i] || up_keys[i]) && nsize < 10) begin
+	    // get scancode for key index
+            if ((released_keys[i] || pressed_keys[i])) begin
                 case (i)
-                    1 : sd = 'h3B;
+                    0 : sd = 'h1;
                     // ...
                     default : sd = 'h0;
                 endcase
             end
             // check if the queue contains the scancode already
+            // not important rn
             contains = 0;
-            for (j = 0; j < 10; j++) begin
-                // jth byte starting from the right side
-                inspected = nqueue & (8'hFF << j*8) >> j*8;
-                if (inspected == sd)
-                    contains = '1; 
-            end
+//            for (j = 0; j < 10; j++) begin
+//                // jth byte starting from the right side
+//                inspected = nqueue & (8'hFF << j*8) >> j*8;
+//                if (inspected == sd)
+//                    contains = '1; 
+//            end
             // push valid scancode to the queue
-            if (~contains && sd != 'h0) begin
-                nqueue = nqueue || (sd << 8 * (9 - nsize));
+            if (sd != 'h0 && !contains) begin
+		$display("adding scancode 0x%h to the queue", sd);
+                nqueue = nqueue | (sd << 8 * (9 - nsize));
                 nsize += 1;
             end
         end

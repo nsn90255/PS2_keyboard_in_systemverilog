@@ -1,4 +1,4 @@
-`include "debug.sv"
+//`include "debug.sv"
 `include "keys.sv"
 `include "scancodes.sv"
 `include "signal.sv"
@@ -10,15 +10,15 @@ module main();
     reg [143:0] new_kbd;
     logic [79:0] queue;
     integer size;
-    logic [143:0] down_keys;
+    logic [143:0] released_keys;
     logic [79:0] nqueue;
     integer nsize;
     bit tosend;
 
-    key_input_debug a(
-        .rows(rows),
-        .columns(columns)
-    );
+//    key_input_debug a(
+//        .rows(rows),
+//        .columns(columns)
+//    );
     get_keys b(
         .rows(rows),
         .columns(columns),
@@ -29,8 +29,8 @@ module main();
     get_scancodes c(
         .queue(queue),
         .size(size),
-        .up_keys(new_kbd),
-        .down_keys(down_keys),
+        .pressed_keys(new_kbd),
+        .released_keys(released_keys),
         .nqueue(nqueue),
         .nsize(nsize)
     );
@@ -39,9 +39,9 @@ module main();
         .tosend(tosend)
     );
     always @(negedge clk) begin
-        //down_keys = previous_kbd & !new_kbd;
+        //released_keys = previous_kbd & !new_kbd;
         // get a 144 bit array of the released keys
-        down_keys = previous_kbd & ~new_kbd;
+        released_keys = previous_kbd & ~new_kbd;
         previous_kbd = new_kbd;
         queue = nqueue;
         size = nsize;
@@ -59,8 +59,8 @@ module main();
 
     initial begin
         clk = '0;
-        rows = 8'h2;
-        columns = 18'hA;
+        rows = 8'h1;
+        columns = 18'h1;
         size = '0;
         previous_kbd = '0;
         tosend = '0;
