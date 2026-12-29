@@ -26,9 +26,9 @@ module get_scancodes(
         nqueue = queue;
         nsize = size;
 	// capped at 122 to only process "normal keys"
-        for (i = 0; i < 122; i++) begin
+        for (i = 0; i < 123; i++) begin
 	    sd = 'h0;
-            // for key presses/releases in the inclusive range 85 to 123
+            // for key presses/releases in the inclusive range 85 to 122
             // prepend with 0xE0
             if ((released_keys[i] || pressed_keys[i]) && i > 84 && size < 8) begin
 		$display("adding scancode 0xE0 to the queue");
@@ -52,12 +52,6 @@ module get_scancodes(
             // check if the queue contains the scancode already
             // not important rn
             contains = 0;
-//            for (j = 0; j < 10; j++) begin
-//                // jth byte starting from the right side
-//                inspected = nqueue & (8'hFF << j*8) >> j*8;
-//                if (inspected == sd)
-//                    contains = '1; 
-//            end
             // push valid scancode to the queue
             if (sd != 'h0 && !contains) begin
 		$display("adding scancode 0x%h to the queue", sd);
@@ -65,6 +59,18 @@ module get_scancodes(
                 nsize += 1;
             end
         end
+	// printscreen pressed : 0xE0, 0x7C, 0xE0, 0x12
+	if (pressed_keys[i] == 123 && nsize < 7) begin
+	    nqueue = nqueue | ('hE07CE012 << 8 * (6 - size));
+	end
+	// printscreen released : 0xE0, 0xF0, 0x7C, 0xE0, 0xF0, 0x12
+	if (released_keys[i] == 123 && nsize < 5) begin
+	    nqueue = nqueue | ('hE0F07CE0F012 << 8 * (4 - size));
+	end
+	// pause pressed : 0xE1, 0x12, 0x77, 0xE1, 0xF0, 0x14, 0xF0, 0x77
+	if (pressed_keys[i] == 124 && nsize < 3) begin
+	    nqueue = nqueue | ('hE11277E1F014F077 << 8 * (2 - size));
+	end
     end
 
 endmodule
