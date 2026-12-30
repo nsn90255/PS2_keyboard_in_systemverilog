@@ -1,4 +1,3 @@
-//`include "debug.sv"
 `include "keys.sv"
 `include "scancodes.sv"
 `include "signal.sv"
@@ -17,10 +16,6 @@ module main();
     integer sent_bits;
     integer nsent_bits;
 
-//    key_input_debug a(
-//        .rows(rows),
-//        .columns(columns)
-//    );
     get_keys b(
         .rows(rows),
         .columns(columns),
