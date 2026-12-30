@@ -1,7 +1,9 @@
 `include "keys.sv"
 `include "scancodes.sv"
 `include "signal.sv"
-module main();
+module main(
+    output bit output_to_pc
+);
     reg clk;
     reg [7:0]  rows;
     reg [17:0] columns;
@@ -35,7 +37,8 @@ module main();
     push_signal d(
         .tosend(tosend),
 	.sent_bits(sent_bits),
-	.nsent_bits(nsent_bits)
+	.nsent_bits(nsent_bits),
+	.b(output_to_pc)
     );
     always @(negedge clk) begin
         //released_keys = previous_kbd & !new_kbd;

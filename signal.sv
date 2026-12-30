@@ -10,10 +10,10 @@
 module push_signal(
     input byte tosend,
     input integer sent_bits,
-    output integer nsent_bits
+    output integer nsent_bits,
+    output bit b
 );
     
-    bit b;
     always @* begin
 	if (tosend == 0) 
 	    b = 1;
