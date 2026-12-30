@@ -179,15 +179,15 @@ module get_scancodes(
             end
         end
 	// printscreen pressed : 0xE0, 0x7C, 0xE0, 0x12
-	if (pressed_keys[i] == 123 && nsize < 7) begin
+	if (pressed_keys[123] && nsize < 7) begin
 	    nqueue = nqueue | ('hE07CE012 << 8 * (6 - size));
 	end
 	// printscreen released : 0xE0, 0xF0, 0x7C, 0xE0, 0xF0, 0x12
-	if (released_keys[i] == 123 && nsize < 5) begin
+	if (released_keys[123] && nsize < 5) begin
 	    nqueue = nqueue | ('hE0F07CE0F012 << 8 * (4 - size));
 	end
 	// pause pressed : 0xE1, 0x12, 0x77, 0xE1, 0xF0, 0x14, 0xF0, 0x77
-	if (pressed_keys[i] == 124 && nsize < 3) begin
+	if (pressed_keys[124] && nsize < 3) begin
 	    nqueue = nqueue | ('hE11277E1F014F077 << 8 * (2 - size));
 	end
     end
