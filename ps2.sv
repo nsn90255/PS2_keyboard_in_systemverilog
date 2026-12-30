@@ -71,6 +71,7 @@ module main();
         columns = 18'h1;
         size = '0;
         previous_kbd = '0;
+	queue = '0;
         tosend = '0;
 	sent_bits = '0;
     end
