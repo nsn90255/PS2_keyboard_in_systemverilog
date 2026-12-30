@@ -15,20 +15,22 @@ module push_signal(
 );
     
     always @* begin
-	if (tosend == 0) 
+	if (tosend == 0) begin
 	    b = 1;
-	else if (sent_bits == 0)
-	    b = 0;
-	else if (sent_bits == 9)
-	    b = tosend % 2 == 0;
-	else if (sent_bits == 10)
-	    b = 1;
-	else  begin
-	    $display("running this block");
-	    b = tosend[sent_bits - 1];
-	end 
+	end else begin
+	    if (sent_bits == 0)
+		b = 0;
+	    else if (sent_bits == 9)
+		b = tosend % 2 == 0;
+	    else if (sent_bits == 10)
+		b = 1;
+	    else  begin
+		$display("running this block");
+		b = tosend[sent_bits - 1];
+	    end 
+	    nsent_bits = sent_bits + 1;
+	end
         $display("sending %0b", b);
-        nsent_bits = sent_bits + 1;
     end
 
 endmodule
