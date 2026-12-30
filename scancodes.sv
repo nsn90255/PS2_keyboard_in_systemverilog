@@ -171,11 +171,8 @@ module get_scancodes(
 		    default : sd = 'h0;
                 endcase
             end
-            // check if the queue contains the scancode already
-            // not important rn
-            contains = 0;
             // push valid scancode to the queue
-            if (sd != 'h0 && !contains) begin
+            if (sd != 'h0) begin
 		$display("adding scancode 0x%h to the queue", sd);
                 nqueue = nqueue | (sd << 8 * (9 - nsize));
                 nsize += 1;
