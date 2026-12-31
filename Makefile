@@ -31,7 +31,7 @@ ps2 :
 	${VCC} -g2005-sv -o ${VBIN} ${SRC}
 verilator :
 	verilator ${SRC} -Wno-WIDTHEXPAND --top main --binary
-verilator_test :
+test_verilator :
 	./obj_dir/Vmain
 
 test :

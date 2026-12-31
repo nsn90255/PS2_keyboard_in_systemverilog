@@ -13,6 +13,8 @@ module main(
     integer size = '0;
     logic [79:0] nqueue;
     integer nsize;
+    logic [79:0] pqueue = '0;
+    integer psize = '0;
     logic [143:0] released_keys = '0;
     logic [143:0] pressed_keys = '0;
     integer sent_bits = '0;
@@ -43,6 +45,7 @@ module main(
     push_signal d(
         .nqueue(nqueue),
 	.sent_bits(sent_bits),
+        .pqueue(pqueue),
 	.nsent_bits(nsent_bits),
 	.b(output_to_pc)
     );
@@ -51,24 +54,14 @@ module main(
         released_keys <= previous_kbd & ~new_kbd;
         pressed_keys <= ~previous_kbd & new_kbd;
 	previous_kbd <= new_kbd;
-	queue <= nqueue;
+	queue <= pqueue;
 	size <= nsize;
 	sent_bits <= nsent_bits;
-	// remove one scancode at the most significant byte
-	// after push_signal has successfully sent out a full 
-	// ps/2 data packet
-	if (sent_bits == 11) begin
-	    queue <= queue << 8;
-	    sent_bits <= 0;
-	end
     end
 
     always #5 clk = ~clk;
 
     initial begin
-	#1;
-	$display("queue = %h, nqueue = %h, size = %d, nsize = %d",
-             queue, nqueue, size, nsize);
         clk = '0;
 	// initially test just a single press on the F9 key
         rows = 8'h1;

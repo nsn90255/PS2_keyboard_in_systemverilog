@@ -26,8 +26,8 @@ module get_scancodes(
         nsize = size;
 	// display input queue for debugging
 	$write("the queue is : ");
-	for (i = 0; i < 80; i++) begin
-	    if ( i % 8 == 0)
+	for (i = 79;i >= 0; i--) begin
+	    if ((1 + i) % 8 == 0)
 		$write(".");
 	    $write("%b", queue[i]);
 	end
@@ -205,8 +205,8 @@ module get_scancodes(
 	end
 	// display output queue for debugging
 	$write("the nqueue is : ");
-	for (i = 0; i < 80; i++) begin
-	    if ( i % 8 == 0)
+	for (i = 79; i >= 0; i--) begin
+	    if ((1 + i) % 8 == 0)
 		$write(".");
 	    $write("%b", nqueue[i]);
 	end

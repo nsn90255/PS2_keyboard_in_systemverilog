@@ -12,20 +12,22 @@
 module push_signal(
     input [79:0] nqueue,
     input integer sent_bits,
+    output [79:0] pqueue,
     output integer nsent_bits,
     output bit b
 );
     
     // select the most significant byte of the nqueue
     byte tosend;
-    always @* begin
+    always_comb begin
+        pqueue = nqueue;
 	tosend = nqueue[79:72];
 	nsent_bits = sent_bits;
 	if (tosend == 0) begin
-	    $display("iddle");
 	    b = 1;
+            pqueue = nqueue << 8;
 	end else begin
-	    $display("not iddle");
+	    $display("not idle");
 	    if (sent_bits == 0)
 		b = 0;
 	    else if (sent_bits == 9)
@@ -36,6 +38,8 @@ module push_signal(
 		b = tosend[sent_bits - 1];
 	    end 
 	    nsent_bits += 1;
+            if (nsent_bits == 11)
+                pqueue = nqueue << 8;
 	end
         $display("sending %0b", b);
     end

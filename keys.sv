@@ -5,7 +5,7 @@ module get_keys(
 );
     integer i;
     integer j;
-    always @* begin
+    always_comb begin
         kbd_state = '0;
         for(i = 0; i < 8; i++) begin
             if (rows[i]) begin
