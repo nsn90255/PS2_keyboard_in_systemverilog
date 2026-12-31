@@ -24,19 +24,24 @@ module push_signal(
 	tosend = nqueue[79:72];
 	nsent_bits = sent_bits;
 	if (tosend == 0) begin
+            $display("idle");
 	    b = 1;
             pqueue = nqueue << 8;
 	end else begin
 	    $display("not idle");
-	    if (sent_bits == 0)
+	    if (sent_bits == 0) begin
 		b = 0;
-	    else if (sent_bits == 9)
+                $display("sending start bit");
+	    end else if (sent_bits == 9) begin
 		b = ~^tosend;
-	    else if (sent_bits == 10)
+                $display("sending parity bit %d", b);
+	    end else if (sent_bits == 10) begin
 		b = 1;
-	    else  begin
-		b = tosend[sent_bits - 1];
-	    end 
+                $display("sending stop bit");
+	    end else  begin
+		b = tosend[8 - sent_bits];
+                $display("accessing %d", 8 - sent_bits);
+	    end
 	    nsent_bits += 1;
             if (nsent_bits == 11)
                 pqueue = nqueue << 8;
