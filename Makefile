@@ -1,7 +1,7 @@
 .PHONY : all
 VCC = verilator
 VFLAGS = -Wno-WIDTHEXPAND --top main --binary
-SRC = ps2.sv
+SRC = src/ps2.sv
 
 all : verilator
 

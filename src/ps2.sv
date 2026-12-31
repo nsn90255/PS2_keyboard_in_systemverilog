@@ -16,9 +16,9 @@
 
    Written by H.V.
 */
-`include "keys.sv"
-`include "scancodes.sv"
-`include "signal.sv"
+`include "src/keys.sv"
+`include "src/scancodes.sv"
+`include "src/signal.sv"
 module main(
     output bit output_to_pc
 );
