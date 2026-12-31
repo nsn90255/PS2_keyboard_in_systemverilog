@@ -5,6 +5,7 @@ VBIN = simulation
 #SVCC = verilator
 
 all : ps2 test
+v : verilator test_verilator clean
 #sv : verilator verilator_test verilator_clean
 #dp : dot png
 
@@ -28,6 +29,12 @@ all : ps2 test
 #	xdot full_add.dot
 ps2 :
 	${VCC} -g2005-sv -o ${VBIN} ${SRC}
+verilator :
+	verilator ${SRC} -Wno-WIDTHEXPAND --top main --binary
+verilator_test :
+	./obj_dir/Vmain
 
 test :
 	./${VBIN}
+clean :
+	rm -rf obj_dir

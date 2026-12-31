@@ -20,8 +20,8 @@ module get_scancodes(
 );
     integer i;
     integer j;
-    byte sd;
-    always @* begin
+    logic [7:0] sd;
+    always_comb begin
         nqueue = queue;
         nsize = size;
 	// display input queue for debugging
@@ -39,13 +39,15 @@ module get_scancodes(
             // prepend with 0xE0
             if ((released_keys[i] || pressed_keys[i]) && i > 84 && size < 8) begin
 		$display("adding scancode 0xE0 to the queue");
-                nqueue = nqueue | (8'hE0 << 8 * (10 - nsize));
+                //nqueue = nqueue | (8'hE0 << 8 * (10 - nsize));
+                nqueue = nqueue << 8 | 8'hE0;
 		nsize += 1;	
 	    end
             // released keys are prepended by 0xF0
             if (released_keys[i] && nsize < 9) begin
 		$display("adding scancode 0xF0 to the queue");
-                nqueue = nqueue | (8'hF0 << 8 * (10 - nsize));
+                //nqueue = nqueue | (8'hF0 << 8 * (10 - nsize));
+                nqueue = nqueue << 8 | 8'hF0;
                 nsize += 1;
             end
 	    // get scancode for key index
@@ -180,22 +182,26 @@ module get_scancodes(
             end
             // push valid scancode to the queue
             if (sd != 'h0 && nsize < 10) begin
-                nqueue = nqueue | (sd << 72 - 8 * nsize);
+                //nqueue = nqueue | (sd << 72 - 8 * nsize);
+                nqueue = nqueue << 8 | sd;
                 nsize += 1;
-		$display("adding scancode 0x%h to the queue, with new capacity %d", sd, nsize);
+		$display("adding scancode 0x%h to the queue @ new capacity %d", sd, nsize);
 	    end
         end
-	// printscreen pressed : 0xE0, 0x7C, 0xE0, 0x12
+	// printscreen pressed
 	if (pressed_keys[123] && nsize < 7) begin
-	    nqueue = nqueue | ('hE07CE012 << 8 * (6 - size));
+	    //nqueue = nqueue | ('hE07CE012 << 8 * (6 - size));
+	    nqueue = nqueue << 8 | 'hE07CE012;
 	end
-	// printscreen released : 0xE0, 0xF0, 0x7C, 0xE0, 0xF0, 0x12
+	// printscreen released
 	if (released_keys[123] && nsize < 5) begin
-	    nqueue = nqueue | ('hE0F07CE0F012 << 8 * (4 - size));
+	    //nqueue = nqueue | ('hE0F07CE0F012 << 8 * (4 - size));
+	    nqueue = nqueue << 8 | 'hE0F07CE0F012;
 	end
-	// pause pressed : 0xE1, 0x12, 0x77, 0xE1, 0xF0, 0x14, 0xF0, 0x77
+	// pause pressed
 	if (pressed_keys[124] && nsize < 3) begin
-	    nqueue = nqueue | ('hE11277E1F014F077 << 8 * (2 - size));
+	    //nqueue = nqueue | ('hE11277E1F014F077 << 8 * (2 - size));
+	    nqueue = nqueue << 8 | 'hE11277E1F014F077;
 	end
 	// display output queue for debugging
 	$write("the nqueue is : ");

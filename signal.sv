@@ -17,8 +17,9 @@ module push_signal(
 );
     
     // select the most significant byte of the nqueue
-    byte tosend = nqueue[79:72];
+    byte tosend;
     always @* begin
+	tosend = nqueue[79:72];
 	nsent_bits = sent_bits;
 	if (tosend == 0) begin
 	    $display("iddle");
@@ -32,7 +33,7 @@ module push_signal(
 	    else if (sent_bits == 10)
 		b = 1;
 	    else  begin
-		b = tosend[9 - sent_bits];
+		b = tosend[sent_bits - 1];
 	    end 
 	    nsent_bits += 1;
 	end
