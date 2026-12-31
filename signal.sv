@@ -6,29 +6,35 @@
 * Then the byte is sent in lsb order
 * The parity bit is sent after the byte
 * The final stop bit is 1
+* 
+* When sending the scancode, this is done in LSB order as per the PS/2 spec
 */
 module push_signal(
-    input byte tosend,
+    input [79:0] nqueue,
     input integer sent_bits,
     output integer nsent_bits,
     output bit b
 );
     
+    // select the most significant byte of the nqueue
+    byte tosend = nqueue[79:72];
     always @* begin
+	nsent_bits = sent_bits;
 	if (tosend == 0) begin
+	    $display("iddle");
 	    b = 1;
 	end else begin
+	    $display("not iddle");
 	    if (sent_bits == 0)
 		b = 0;
 	    else if (sent_bits == 9)
-		b = tosend % 2 == 0;
+		b = ~^tosend;
 	    else if (sent_bits == 10)
 		b = 1;
 	    else  begin
-		$display("running this block");
-		b = tosend[sent_bits - 1];
+		b = tosend[9 - sent_bits];
 	    end 
-	    nsent_bits = sent_bits + 1;
+	    nsent_bits += 1;
 	end
         $display("sending %0b", b);
     end

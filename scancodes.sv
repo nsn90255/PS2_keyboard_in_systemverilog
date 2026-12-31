@@ -1,14 +1,15 @@
-// there are 85 normal keys and 40 extended keys
-// normal keys follow the convention SCANCODE for a press
-// and 0xFO SCANCODE for a release
-// extended keys use 0xE0 SCANCODE for a press
-// and 0xEO 0xF0 SCANCODE for a release
-// except for printscreen and pause
-// these for some reason have weird ass codes
-// pause doesn't have a seperate release code
-// printscreen pressed : 0xE0, 0x7C, 0xE0, 0x12
-// printscreen released : 0xE0, 0xF0, 0x7C, 0xE0, 0xF0, 0x12
-// pause pressed : 0xE1, 0x12, 0x77, 0xE1, 0xF0, 0x14, 0xF0, 0x77
+// This module gets the old queue with scancodes and outputs a new
+// nqueue with added scancodes if necessary and possible.
+//
+// There are 85 normal keys and 40 extended keys typically used by PS/2 
+// keyboards. Normal keys follow the convention SCANCODE for a press
+// and 0xFO -> SCANCODE for a release. Extended keys use 0xE0 -> SCANCODE 
+// for a press and 0xEO -> 0xF0 -> SCANCODE for a release.
+//
+// Printscreen and pause have special scancodes.
+// printscreen pressed :  0xE0 -> 0x7C -> 0xE0 -> 0x12
+// printscreen released : 0xE0 -> 0xF0 -> 0x7C -> 0xE0 -> 0xF0 -> 0x12
+// pause pressed :        0xE1 -> 0x12 -> 0x77 -> 0xE1 -> 0xF0 -> 0x14 -> 0xF0 -> 0x77
 module get_scancodes(
     input logic [79:0] queue,
     input integer size,
@@ -20,11 +21,17 @@ module get_scancodes(
     integer i;
     integer j;
     byte sd;
-    byte inspected;
-    bit contains;
     always @* begin
         nqueue = queue;
         nsize = size;
+	// display input queue for debugging
+	$write("the queue is : ");
+	for (i = 0; i < 80; i++) begin
+	    if ( i % 8 == 0)
+		$write(".");
+	    $write("%b", queue[i]);
+	end
+	$display("");
 	// capped at 122 to only process "normal keys"
         for (i = 0; i < 123; i++) begin
 	    sd = 'h0;
@@ -172,11 +179,11 @@ module get_scancodes(
                 endcase
             end
             // push valid scancode to the queue
-            if (sd != 'h0) begin
-		$display("adding scancode 0x%h to the queue", sd);
-                nqueue = nqueue | (sd << 8 * (9 - nsize));
+            if (sd != 'h0 && nsize < 10) begin
+                nqueue = nqueue | (sd << 72 - 8 * nsize);
                 nsize += 1;
-            end
+		$display("adding scancode 0x%h to the queue, with new capacity %d", sd, nsize);
+	    end
         end
 	// printscreen pressed : 0xE0, 0x7C, 0xE0, 0x12
 	if (pressed_keys[123] && nsize < 7) begin
@@ -190,6 +197,14 @@ module get_scancodes(
 	if (pressed_keys[124] && nsize < 3) begin
 	    nqueue = nqueue | ('hE11277E1F014F077 << 8 * (2 - size));
 	end
+	// display output queue for debugging
+	$write("the nqueue is : ");
+	for (i = 0; i < 80; i++) begin
+	    if ( i % 8 == 0)
+		$write(".");
+	    $write("%b", nqueue[i]);
+	end
+	$display("");
     end
 
 endmodule
